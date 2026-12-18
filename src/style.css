@@ -6,6 +6,11 @@ body {
     14px/1.45 system-ui,
     sans-serif;
   background: #1e1e1e;
+  color: #ececec;
+}
+body:has(.app[data-theme="Light"]) {
+  background: #ffffff;
+  color: #202020;
 }
 .app {
   --base: #1e1e1e;
@@ -44,6 +49,10 @@ body {
   color-scheme: light;
 }
 @media (prefers-color-scheme: light) {
+  body:has(.app[data-theme="System"]) {
+    background: #ffffff;
+    color: #202020;
+  }
   .app[data-theme="System"] {
     --base: #ffffff;
     --panel: #ffffff;
