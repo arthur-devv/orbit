@@ -90,7 +90,26 @@ async function run(engine) {
       timezoneId: "Europe/London",
       reducedMotion: "reduce",
     });
+    const loading = await browser.newPage({ javaScriptEnabled: false });
+    await loading.goto(url);
+    assert.equal(
+      await loading
+        .getByRole("status")
+        .evaluate((el) => getComputedStyle(el).color),
+      "rgb(236, 236, 236)",
+    );
+    await loading.close();
+
     const p = await context.newPage();
+    async function checkPageBackground() {
+      const colors = await p
+        .locator(".app")
+        .evaluate((app) => [
+          getComputedStyle(document.body).backgroundColor,
+          getComputedStyle(app).backgroundColor,
+        ]);
+      assert.equal(colors[0], colors[1]);
+    }
     p.setDefaultTimeout(10000);
     const errors = [];
     p.on("pageerror", (e) => errors.push(e.message));
@@ -363,6 +382,7 @@ async function run(engine) {
     await p.emulateMedia({ colorScheme: "light" });
     await p.reload();
     await p.locator("[data-theme=System]").waitFor();
+    await checkPageBackground();
     assert.equal(
       await p
         .locator(".app")
@@ -389,6 +409,7 @@ async function run(engine) {
     });
     await click("Replace data");
     await p.locator("[data-theme=Dark]").waitFor();
+    await checkPageBackground();
     await nav("Home");
     await click("Task");
     await task("title").fill("Test task");
@@ -457,6 +478,7 @@ async function run(engine) {
     await text("Preferences saved").waitFor();
     await p.getByLabel("Appearance").selectOption("Light");
     await p.locator("[data-theme=Light]").waitFor();
+    await checkPageBackground();
     await audit("settings light");
     const downloading = p.waitForEvent("download");
     await click("Export JSON");
