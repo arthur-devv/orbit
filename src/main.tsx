@@ -212,12 +212,12 @@ function App({ initial }: { initial: RecordState }) {
       return () => clearTimeout(id);
     }
   }, [notice, undo, toastHover, toastFocus]);
-useEffect(() => {
-  if (!undo) {
-    setToastHover(false);
-    setToastFocus(false);
-  }
-}, [undo]);
+  useEffect(() => {
+    if (!undo) {
+      setToastHover(false);
+      setToastFocus(false);
+    }
+  }, [undo]);
   // Pass undoable for quick actions (completing, deleting) so the toast offers
   // to put the previous data back.
   async function change(
