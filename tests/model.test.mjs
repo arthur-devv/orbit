@@ -36,6 +36,21 @@ test("local days and DST", () => {
   assert.equal(shift("2026-03-28", 2), "2026-03-30");
   assert.equal(shift("2026-10-26", -2), "2026-10-24");
 });
+// The clocks change on these Sundays in Los Angeles and Auckland.
+for (const [zone, saturday, sunday, monday, week] of [
+  ["Los Angeles", "2026-03-07", "2026-03-08", "2026-03-09", "2026-03-02"],
+  ["Los Angeles", "2026-10-31", "2026-11-01", "2026-11-02", "2026-10-26"],
+  ["Auckland", "2026-04-04", "2026-04-05", "2026-04-06", "2026-03-30"],
+  ["Auckland", "2026-09-26", "2026-09-27", "2026-09-28", "2026-09-21"],
+]) {
+  test(`calendar days across the ${zone} clock change on ${sunday}`, () => {
+    assert.equal(shift(saturday, 2), monday);
+    assert.equal(shift(monday, -2), saturday);
+    assert.equal(weekStart(sunday, true), week);
+    assert.equal(ago(saturday, monday), "2 days ago");
+    assert.equal(nextDate(saturday, "Daily", sunday), monday);
+  });
+}
 test("clamp month ends and cross years", () => {
   assert.equal(shift("2028-01-31", 1, true), "2028-02-29");
   assert.equal(shift("2025-01-31", -1, true), "2024-12-31");
