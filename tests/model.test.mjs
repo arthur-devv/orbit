@@ -144,7 +144,19 @@ test("quick add pulls details out of the task name", () => {
   assert.equal(parseQuick("Pay rent in 3 days", today).date, "2026-06-19");
   assert.equal(parseQuick("Taxes 15 apr", today).date, "2027-04-15");
   assert.equal(parseQuick("Party Jun 20", today).date, "2026-06-20");
+  assert.equal(parseQuick("Trip 20 June", today).date, "2026-06-20");
+  assert.equal(parseQuick("Trip sept 3", today).date, "2026-09-03");
+  assert.equal(parseQuick("Trip September 3", today).date, "2026-09-03");
+  assert.equal(parseQuick("Party December 1", today).date, "2026-12-01");
   assert.equal(parseQuick("Bad date feb 30", today).date, undefined);
+  // Words that merely start with a month abbreviation are not dates.
+  for (const title of [
+    "Buy 2 mars bars",
+    "Call janitor 5 times",
+    "decide 3 options",
+    "Order 10 junipers",
+  ])
+    assert.deepEqual(parseQuick(title, today), { title, found: [] });
   const plain = parseQuick("Write p10 report#draft todays", today);
   assert.deepEqual(plain, {
     title: "Write p10 report#draft todays",
