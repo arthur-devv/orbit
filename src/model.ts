@@ -243,6 +243,12 @@ const months = [
   "nov",
   "dec",
 ];
+// Only real month names and their usual abbreviations, so ordinary words
+// that merely start with one ("mars", "janitor", "decide") stay in the title.
+const monthPattern =
+  "jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|jun(?:e)?|" +
+  "jul(?:y)?|aug(?:ust)?|sep(?:t(?:ember)?)?|oct(?:ober)?|" +
+  "nov(?:ember)?|dec(?:ember)?";
 export type Quick = {
   title: string;
   date?: string;
@@ -313,13 +319,14 @@ export function parseQuick(text: string, today: string): Quick {
     take(
       word(
         "(?:(\\d{1,2})\\s+(" +
-          months.join("|") +
-          ")[a-z]*|(" +
-          months.join("|") +
-          ")[a-z]*\\s+(\\d{1,2}))",
+          monthPattern +
+          ")|(" +
+          monthPattern +
+          ")\\s+(\\d{1,2}))",
       ),
       (m) => {
-        const month = months.indexOf((m[2] ?? m[3]).toLowerCase()) + 1;
+        const month =
+          months.indexOf((m[2] ?? m[3]).toLowerCase().slice(0, 3)) + 1;
         const num = +(m[1] ?? m[4]);
         let year = +today.slice(0, 4);
         const make = (y: number) =>
